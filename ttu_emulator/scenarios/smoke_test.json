@@ -1,0 +1,50 @@
+{
+  "name": "smoke_test",
+  "description": "About 1 hour: checks that broker, logger, nodes and analysis all work before committing to the 3-day run. Every event type happens once, compressed in time. Battery is reported every 3 wakes so it shows up.",
+  "duration_h": 1.0,
+  "seed": 7,
+  "install_spread_min": 2,
+
+  "site": {
+    "sunrise_h": 6.5, "sunset_h": 20.0, "peak_lux_outdoor": 100000, "tent_transmittance": 0.78,
+    "tmin_c": 21.0, "tmax_c": 34.0, "tmax_hour": 16.0, "greenhouse_gain_c": 5.0, "night_retention_c": 0.8,
+    "co2_ambient_ppm": 425, "co2_night_rise_ppm": 110, "co2_day_drawdown_ppm": 45, "co2_tau_min": 45
+  },
+  "sky_by_day": ["partly_cloudy", "clear"],
+  "tents": {
+    "A": {"temp_offset_c": 0.0, "co2_offset_ppm": 0},
+    "B": {"temp_offset_c": 0.6, "co2_offset_ppm": 10},
+    "C": {"temp_offset_c": -0.4, "co2_offset_ppm": -5},
+    "D": {"temp_offset_c": 0.2, "co2_offset_ppm": 0}
+  },
+  "layout": {
+    "A": {"T": 4, "C": 1, "L": 2},
+    "B": {"T": 4, "C": 2, "L": 1},
+    "C": {"T": 3, "C": 1, "L": 2}
+  },
+  "late_nodes": [
+    {"id": "AT5", "start_h": 0.15},
+    {"id": "DT1", "start_h": 0.30}
+  ],
+  "node_overrides": {"CL2": {"battery_dies_at_h": 0.45}},
+  "firmware": {"battery_every_n_wakes": {"T": 3, "C": 3, "L": 3}},
+  "power": {
+    "liion_capacity_mah": 3500, "liion_internal_ohm": 0.10, "active_current_ma": 200, "sleep_current_ma": 0.010,
+    "brownout_v": 3.30, "aa_capacity_mah": 2500, "aa_pack_internal_ohm": 0.6, "co2_node_continuous_ma": 25
+  },
+  "background": {"wifi_fail_prob": 0.003},
+  "events": [
+    {"t_h": 0.05, "type": "power_off", "node": "AT3"},
+    {"t_h": 0.10, "type": "wifi_miss", "node": "CT2", "wakes": 2},
+    {"t_h": 0.12, "type": "sensor_fault", "node": "BT2", "duration_h": 0.3},
+    {"t_h": 0.20, "type": "co2_flaky", "node": "BC2", "duration_h": 0.3, "fail_prob": 0.6},
+    {"t_h": 0.25, "type": "malformed_payload", "node": "AT1", "payload": "ERR"},
+    {"t_h": 0.26, "type": "unknown_device", "device": "XT1", "kind": "temperature", "value": "25.00"},
+    {"t_h": 0.30, "type": "ds18b20_power_on_value", "node": "CT1"},
+    {"t_h": 0.50, "type": "logger_restart", "down_min": 3},
+    {"t_h": 0.62, "type": "broker_restart", "down_min": 1},
+    {"t_h": 0.70, "type": "wifi_outage", "tent": "C", "duration_min": 10},
+    {"t_h": 0.80, "type": "battery_swap", "node": "AT3"},
+    {"t_h": 0.85, "type": "battery_swap", "node": "CL2"}
+  ]
+}
